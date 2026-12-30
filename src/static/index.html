@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TERMINAL</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <div id="penalty-flash" class="penalty-flash" aria-hidden="true"></div>
+  <div id="morse-flash" class="morse-flash" aria-hidden="true"></div>
+
+  <header id="countdown-banner" class="countdown-banner">
+    <div class="banner-line-1">SLETTER ALLE DATA OM: <span id="timer-display">40:00</span></div>
+    <div id="banner-subtitle" class="banner-line-2">SKRIV "HJÆLP" FOR AT SE TILGÆNGELIGE KOMMANDOER</div>
+  </header>
+
+  <main id="terminal-container" class="terminal-container">
+    <div id="terminal-log" class="terminal-log" aria-live="polite"></div>
+
+    <div id="prompt-row" class="prompt-row">
+      <span class="prompt-prefix">&gt;&gt;</span>
+      <span id="prompt-label" class="prompt-label hidden"></span>
+      <input
+        id="terminal-input"
+        class="terminal-input"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        autofocus
+      />
+      <span id="slot-display" class="slot-display hidden"></span>
+    </div>
+  </main>
+
+  <!-- AUDIO LAB MODAL -->
+  <section id="audio-modal" class="modal hidden" role="dialog" aria-label="Lydlaboratorium">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <span>talebesked.wav</span>
+        <span class="modal-hint">[Q] LUK</span>
+      </div>
+      <div class="modal-body">
+        <div class="clarity-row">
+          <span>SIGNALKVALITET: <strong id="clarity-pct">0%</strong></span>
+          <span id="signal-lock-badge" class="status-badge">FORVRÆNGET</span>
+        </div>
+        <div class="clarity-bar-track">
+          <div id="clarity-bar-fill" class="clarity-bar-fill"></div>
+        </div>
+
+        <canvas id="audio-scope" width="680" height="140" class="scope-canvas"></canvas>
+
+        <div class="slider-grid">
+          <label class="slider-item">
+            <span>AFSPILNINGSHASTIGHED: <strong id="val-playbackRate">0.62x</strong></span>
+            <input id="slider-playbackRate" type="range" />
+          </label>
+          <label class="slider-item">
+            <span>LAVPASFILTER: <strong id="val-lowPassHz">650 Hz</strong></span>
+            <input id="slider-lowPassHz" type="range" />
+          </label>
+          <label class="slider-item">
+            <span>HØJPASFILTER: <strong id="val-highPassHz">1800 Hz</strong></span>
+            <input id="slider-highPassHz" type="range" />
+          </label>
+          <label class="slider-item">
+            <span>STØJFILTER / FORSTÆRKNING: <strong id="val-noiseGate">18%</strong></span>
+            <input id="slider-noiseGate" type="range" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMAGE VIEWER MODAL -->
+  <section id="image-modal" class="modal hidden" role="dialog" aria-label="Billedfremviser">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <span id="image-modal-title"></span>
+        <span class="modal-hint">[Q] LUK</span>
+      </div>
+      <div class="modal-body image-viewer-body">
+        <div id="image-status-badge" class="evidence-badge hidden"></div>
+        <img id="image-viewer-img" src="" alt="Bevis" class="evidence-img" />
+      </div>
+    </div>
+  </section>
+
+  <!-- USB FILE BROWSER MODAL -->
+  <section id="usb-modal" class="modal hidden" role="dialog" aria-label="USB-stifinder">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <span>USB</span>
+        <span class="modal-hint">[OP/NED] VÆLG  [ENTER] ÅBN  [Q] TILBAGE/LUK</span>
+      </div>
+      <div class="modal-body">
+        <div id="usb-list-view" class="usb-list"></div>
+        <div id="usb-file-view" class="usb-file-view hidden">
+          <div class="usb-sub-header">
+            <span id="usb-open-filename"></span>
+            <span id="usb-open-badge" class="evidence-badge hidden"></span>
+          </div>
+          <img id="usb-preview-img" class="evidence-img hidden" src="" alt="USB-fil" />
+          <div id="usb-audio-player" class="usb-audio-player hidden">
+            <canvas id="usb-audio-canvas" width="640" height="150" class="scope-canvas"></canvas>
+            <audio id="usb-audio-element" loop class="hidden"></audio>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERRIDE MODAL -->
+  <section id="override-modal" class="modal hidden" role="dialog" aria-label="Afbryd">
+    <div class="modal-box override-modal-box">
+      <div class="modal-header override-header">
+        <span>AFBRYD</span>
+        <span class="modal-hint">[Q] LUK</span>
+      </div>
+      <div class="modal-body override-body">
+        <div class="override-timer">SLETTER ALLE DATA OM: <span id="override-timer-display">40:00</span></div>
+        <p class="override-prompt">Brug den hemmelige kode for at afbryde:</p>
+        <input
+          id="override-input"
+          class="override-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="_ _ _ _"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <div id="override-error" class="override-error hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEBCAM VERIFICATION MODAL -->
+  <section id="webcam-modal" class="modal hidden" role="dialog" aria-label="Kamera">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>KAMERA</span>
+        <span class="modal-hint">[Q] LUK</span>
+      </div>
+      <div class="modal-body webcam-body">
+        <p id="webcam-prompt" class="webcam-instruction">Ikke så hurtigt! Sidste sikkerhedstjek: Hold min yndlingsbog op foran kameraet.</p>
+        <div class="webcam-frame">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="webcam-capture" width="640" height="480" class="hidden"></canvas>
+        </div>
+        <div class="clarity-row">
+          <span id="webcam-status" class="status-badge">SCANNER...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VICTORY OVERLAY -->
+  <section id="victory-overlay" class="victory-overlay hidden">
+    <div class="victory-box">
+      <h1 class="victory-title">SLETNING AFBRUDT. SENDER BEVISER TIL HOVEDKVARTERET.</h1>
+    </div>
+  </section>
+
+  <!-- GAME OVER OVERLAY -->
+  <section id="gameover-overlay" class="gameover-overlay hidden">
+    <div class="gameover-box">
+      <h1 class="gameover-title">ALLE DATA ER PERMANENT SLETTET.</h1>
+    </div>
+  </section>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
