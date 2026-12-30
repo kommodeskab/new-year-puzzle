@@ -16,7 +16,7 @@ See [PUZZLE_FLOW.md](PUZZLE_FLOW.md) for the color-coded Mermaid clue-dependency
 - [ ] **Favorite book:** Place the real physical book (matching `favorite_book.jpg` / `book_reference.jpg`) in the room for the final webcam check.
 
 **Laptop & Room Prep**
-- [ ] Connect the laptop and players' phones to the **same Wi-Fi** (or hotspot).
+- [ ] Connect the laptop and phones to **internet** (Wi-Fi or mobile data for the GitHub Pages companion apps).
 - [ ] **Unplug the USB stick**, turn **OFF OS USB AutoPlay**, set **volume to ~80%**, and verify the **webcam** has a clear view.
 - [ ] Start the app on Windows (`.\run_game.bat` from `C:\Users\Andba\new-year-puzzle`); the countdown stays paused at `40:00` until the first keypress.
 - [ ] Host shortcuts (emergency/testing): `Ctrl+Shift+U` (USB), `Ctrl+Shift+O` (pass webcam), `Ctrl+Shift+T` (+5 min), `Ctrl+Shift+X` (reset).
@@ -26,13 +26,13 @@ See [PUZZLE_FLOW.md](PUZZLE_FLOW.md) for the color-coded Mermaid clue-dependency
 ## 1. Tech Stack & Development Standards
 
 * **Environment & Package Management:** Use `uv` (`pyproject.toml`, `uv add`, `uv run`) with Python 3.11+.
-* **Backend:** FastAPI + Uvicorn serving HTTP on `0.0.0.0:8000` (clean kiosk without SSL warnings) and optional dual-protocol HTTPS on `0.0.0.0:8443` via `src/server.py` + `src/certs.py` so mobile browsers on the same Wi-Fi/hotspot can grant microphone permissions. Running `uv run uvicorn src.main:app --host 0.0.0.0 --port 8000` standalone must also work cleanly.
+* **Backend:** FastAPI + Uvicorn serving HTTP on `127.0.0.1:8000` for the local kiosk. Running `uv run uvicorn src.main:app --host 127.0.0.1 --port 8000` serves the terminal UI and API cleanly.
 * **Frontend:** Vanilla HTML5, CSS3, and modular ES6 JavaScript (zero heavy frontend build frameworks required; served directly by FastAPI).
+* **Mobile Companion Pages:** Standalone static HTML/JS apps hosted on GitHub Pages under `docs/` (`docs/spectrogram.html` and `docs/filter.html`) for trusted HTTPS with zero browser security warnings.
 * **Hardware & Media Libraries:**
   * `psutil` for polling USB mass-storage mount points.
   * `opencv-python-headless` + `numpy` for webcam book cover verification (SIFT + RANSAC homography feature matching).
-  * `scipy` + `numpy` + `qrcode[pil]` + `pillow` for generating the spectrogram `.wav` file, forensic placeholder images, and LAN QR code asset.
-  * `cryptography` for generating self-signed LAN TLS certificates (`certs/cert.pem`, `certs/key.pem`, gitignored).
+  * `scipy` + `numpy` + `qrcode[pil]` + `pillow` for generating the spectrogram `.wav` file, forensic placeholder images, and GitHub Pages QR code assets.
 * **Code Style:** Use full Python type hints on all functions and endpoints. Keep comments minimal and only on non-obvious DSP/CV logic. Centralize all tunable constants (timers, penalties, passcodes, target slider values, file paths) in a single `src/config.py` file.
 
 ---
@@ -98,14 +98,14 @@ Enforce command gating strictly on the backend/state manager (`GameState` in `sr
     2. **`murder_weapon.jpg`:** Photo of a knife with dry fake blood/paint and a **clearly visible physical tag attached to the handle** so players know to inspect the real knife in the kitchen. The real knife tag reveals the hidden command `MORSE`. Plays `assets/jumpscare.mp3` + red screen flash the first time it is opened.
     3. **`cipher_alphabet.png`:** Clean Standard Morse Code reference chart for decoding the `MORSE` output.
     4. **`signal_noise.wav` (Digit #4 = `4`):** Harsh static audio file with the text `"Last digit: 4"` embedded visually in its spectrogram between `1,000 Hz` and `3,500 Hz`. Loops continuously in the UI with a visual waveform so the phone can scan it over speakers.
-    5. **`qr_spectrogram.png`:** QR code pointing to `https://kommodeskab.github.io/new-year-puzzle/spectrogram.html` (or offline LAN `https://<LOCAL_LAN_IP>:8443/spectrogram` when `QR_BASE_URL = ""`).
+    5. **`qr_spectrogram.png`:** QR code pointing to `https://kommodeskab.github.io/new-year-puzzle/spectrogram.html`.
     6. **`favorite_book.jpg`:** Photo of a specific book with no accompanying text.
     7. **`EVIDENCE_01_VICTIM.jpg`:** Photo of the victim (plays `assets/jumpscare.mp3` + red screen flash the first time it is opened).
-    8. **`qr_filter.png` (Digit #3 = `2`):** QR code pointing to `https://kommodeskab.github.io/new-year-puzzle/filter.html` (or offline LAN `https://<LOCAL_LAN_IP>:8443/filter` when `QR_BASE_URL = ""`).
-* **Hidden `MORSE` Command & Computer Optical Filter (`/filter`):**
+    8. **`qr_filter.png` (Digit #3 = `2`):** QR code pointing to `https://kommodeskab.github.io/new-year-puzzle/filter.html`.
+* **Hidden `MORSE` Command & Computer Optical Filter (`filter.html`):**
   * Unlocked once Stage 2 (`usb_detected`) is active, but **intentionally omitted from `HJÆLP`**. Typing `MORSE` does not print text to the terminal; instead it flashes the screen white and plays synchronized telegraph beeps once per command (short = dot, long = dash) for `_ . _ .    _ _ _    _ _    . _ _ .    . . _    _    .    . _ .`.
   * Decodes via standard Morse (`morsekode.png` / `cipher_alphabet.png`) to `COMPUTER`, leading players to the permanent color printout of `assets/static_frame.png` placed at the physical computer.
-  * Scanning `qr_filter.png` from `READ_USB` opens `https://kommodeskab.github.io/new-year-puzzle/filter.html` (or offline LAN `https://<LOCAL_LAN_IP>:8443/filter` when `QR_BASE_URL = ""`), a mobile camera app that applies an AWB-invariant normalized red-deficit chromatic filter to any photo taken; photographing `static_frame.png` reveals *"The third number in the code is 2."*
+  * Scanning `qr_filter.png` from `READ_USB` opens `https://kommodeskab.github.io/new-year-puzzle/filter.html`, a mobile camera app that applies an AWB-invariant normalized red-deficit chromatic filter to any photo taken; photographing `static_frame.png` reveals *"The third number in the code is 2."*
 
 ### Stage 3: Final `OVERRIDE` & Webcam Verification
 * Typing `OVERRIDE` and entering the complete 4-digit code (`6824`) keeps the countdown timer running, opens a live webcam preview window (closable with `Q`), and prints (without `>>` on the message line):
@@ -131,14 +131,14 @@ Enforce command gating strictly on the backend/state manager (`GameState` in `sr
 
 ## 4. Technical Pitfalls, Safeguards & Asset Replacement
 
-1. **Mobile Browser Microphone Permissions (`/spectrogram`):**
-   * Mobile Chrome/Safari block `navigator.mediaDevices.getUserMedia` on non-`localhost` plain `HTTP` origins.
-   * **Implementation:** Mobile companion pages are hosted over trusted HTTPS via GitHub Pages (`docs/spectrogram.html`, `docs/filter.html`, configured via `QR_BASE_URL = "https://kommodeskab.github.io/new-year-puzzle"` in `src/config.py`) so phones show no security warning. Setting `QR_BASE_URL = ""` falls back to `src/server.py` dual-protocol LAN HTTPS (`:8443`) with an auto-generated self-signed TLS cert (`src/certs.py`). Both routes support microphone/camera permissions (`/spectrogram` with `echoCancellation: false`, `noiseSuppression: false`, `autoGainControl: false`, and `/filter` with rear `CAMERA` -> `CAPTURE`).
+1. **Mobile Browser Microphone & Camera Permissions (`spectrogram.html` / `filter.html`):**
+   * Mobile Chrome/Safari require a trusted HTTPS origin for `navigator.mediaDevices.getUserMedia`.
+   * **Implementation:** Mobile companion pages are hosted over trusted HTTPS via GitHub Pages (`docs/spectrogram.html`, `docs/filter.html`, configured via `QR_BASE_URL = "https://kommodeskab.github.io/new-year-puzzle"` in `src/config.py`) so phones show no security warning and immediately grant microphone/camera permissions (`spectrogram.html` with `echoCancellation: false`, `noiseSuppression: false`, `autoGainControl: false`, and `filter.html` with rear `CAMERA` -> `CAPTURE`).
 2. **Spectrogram Audio Readability (`signal_noise.wav`):**
    * When generating `signal_noise.wav` via Griffin-Lim inverse STFT, render bold, high-contrast block text (`Last digit: 4`) strictly within `1,000 Hz – 3,500 Hz` and flip the bitmap vertically (`np.flipud`) so the top of the text maps to `3,500 Hz` and the bottom maps to `1,000 Hz`.
 3. **Out-of-the-Box Asset Generator (`scripts/generate_assets.py`) & Swapping Real Media:**
-   * Running `uv run python scripts/generate_assets.py` populates valid placeholder images (`dining_table_01.jpg`, `dining_table_02.jpg`, `murder_weapon.jpg`, `favorite_book.jpg`, `EVIDENCE_01_VICTIM.jpg`), the ready-to-use Morse chart (`cipher_alphabet.png`), `signal_noise.wav`, `qr_spectrogram.png`, `voice_memo.wav`, and `certs/`.
-   * **Automatic Startup Refresh:** On every server startup (`src/main.py` lifespan), `ensure_self_signed_cert()`, `generate_qr_spectrogram()`, and `generate_qr_filter()` (`src/certs.py`) run automatically so `certs/`, `assets/usb_files/qr_spectrogram.png`, and `assets/usb_files/qr_filter.png` always match the host's current LAN IP without touching custom photos, `static_frame.png`, or audio.
+   * Running `uv run python scripts/generate_assets.py` populates valid placeholder images (`dining_table_01.jpg`, `dining_table_02.jpg`, `murder_weapon.jpg`, `favorite_book.jpg`, `EVIDENCE_01_VICTIM.jpg`), the ready-to-use Morse chart (`cipher_alphabet.png`), `signal_noise.wav`, `qr_spectrogram.png`, `qr_filter.png`, and `voice_memo.wav`.
+   * **Automatic Startup Refresh:** On every server startup (`src/main.py` lifespan), `generate_qr_spectrogram()` and `generate_qr_filter()` (`src/qr.py`) run automatically so `assets/usb_files/qr_spectrogram.png` and `assets/usb_files/qr_filter.png` always match `QR_BASE_URL` without touching custom photos, `static_frame.png`, or audio.
    * **Important:** When replacing placeholders with real photos/audio in `assets/`, avoid re-running `generate_assets.py` blindly because it overwrites all media assets.
 4. **OS AutoPlay Note:**
    * Startup console output reminds the host to turn off OS USB AutoPlay and set system volume to 80% before starting the session.
@@ -178,24 +178,24 @@ new-year-puzzle/
 │       ├── favorite_book.jpg
 │       ├── EVIDENCE_01_VICTIM.jpg
 │       └── qr_filter.png
-├── certs/                  # Auto-generated, gitignored (cert.pem, key.pem)
+├── docs/                   # GitHub Pages static mobile companion apps
+│   ├── .nojekyll
+│   ├── filter.html
+│   └── spectrogram.html
 ├── scripts/
 │   ├── generate_assets.py
 │   └── sync_to_windows.sh
 ├── src/
 │   ├── __init__.py
-│   ├── certs.py
 │   ├── config.py
 │   ├── main.py
-│   ├── server.py
+│   ├── qr.py
 │   ├── vision.py
 │   └── static/
 │       ├── index.html
 │       ├── style.css
 │       ├── app.js
-│       ├── audio_lab.js
-│       ├── filter.html
-│       └── spectrogram.html
+│       └── audio_lab.js
 └── tests/
     └── test_app.py
 ~~~

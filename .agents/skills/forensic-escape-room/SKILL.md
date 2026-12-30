@@ -19,10 +19,10 @@ Build, maintain, and operate an offline-first 3-player forensic escape-room expe
 | `src/config.py` | Single source of truth for timers, penalties, passcodes, Morse sequence, spectrogram parameters, Audio Lab slider targets/tolerances, ORB thresholds, and `USB_FILE_MANIFEST`. |
 | `src/main.py` | FastAPI app and authoritative `GameState` machine: backend-enforced command gating, paused-until-first-input timer, `psutil` USB mount polling, `/api/verify-book`, and `/api/host/*` override endpoints. |
 | `src/vision.py` | `BookVerifier`: CLAHE + OpenCV SIFT + RANSAC homography matching against `assets/book_reference.jpg` (auto-reloads when file `mtime` changes). |
-| `src/certs.py` & `src/server.py` | LAN IP detection, self-signed TLS cert + `qr_spectrogram.png` + `qr_filter.png` auto-generation (`src/certs.py`), and dual HTTP (`:8000`) + HTTPS (`:8443`) Uvicorn runner (`src/server.py`). |
+| `src/qr.py` | Font loader and GitHub Pages QR code generators (`qr_spectrogram.png`, `qr_filter.png`). |
 | `src/static/index.html`, `style.css`, `app.js`, `audio_lab.js` | CRT terminal UI, pulsing red countdown banner, Web Audio API SFX (`SoundFX`) and live DSP filter/distortion engine (`AudioLab`), `READ_USB` browser, webcam capture loop, victory/wipe overlays, and host hotkeys. |
-| `src/static/spectrogram.html` & `filter.html` | Mobile waterfall spectrogram (`500 Hz – 4,500 Hz`) and mobile camera optical filter (`AWB`-invariant normalized red-deficit reveal for `assets/static_frame.png`). |
-| `scripts/generate_assets.py` | Generates placeholder imagery, standard Morse chart, Griffin-Lim STFT `signal_noise.wav`, LAN QR code, fallback `voice_memo.wav`, and TLS certs. |
+| `docs/spectrogram.html` & `docs/filter.html` | GitHub Pages mobile waterfall spectrogram (`500 Hz – 4,500 Hz`) and mobile camera optical filter (`AWB`-invariant normalized red-deficit reveal for `assets/static_frame.png`). |
+| `scripts/generate_assets.py` | Generates placeholder imagery, standard Morse chart, Griffin-Lim STFT `signal_noise.wav`, GitHub Pages QR codes, and fallback `voice_memo.wav`. |
 | `PLAN.md`, `PUZZLE_FLOW.md`, `README.md` | Full specification (`PLAN.md`), Mermaid clue-dependency map (`PUZZLE_FLOW.md`), and concise host/operator runbook (`README.md`). |
 | `tests/test_app.py` | Automated pytest suite covering gating, stage transitions, penalties, ORB verification, host reset, and `signal_noise.wav` band energy. |
 
@@ -43,7 +43,7 @@ Build, maintain, and operate an offline-first 3-player forensic escape-room expe
 ## Common Workflows
 
 * **Tune difficulty or passcodes:** Edit `src/config.py` only, then update `PUZZLE_FLOW.md` / `PLAN.md` if codes or puzzle links changed.
-* **Swap real photos/audio safely:** Replace files in `assets/` and `assets/usb_files/` directly. **Do not** run `uv run python scripts/generate_assets.py` once custom media is in place because it overwrites all assets. `certs/`, `assets/usb_files/qr_spectrogram.png`, and `assets/usb_files/qr_filter.png` regenerate automatically on every server startup for the current LAN IP (`assets/static_frame.png` stays constant).
+* **Swap real photos/audio safely:** Replace files in `assets/` and `assets/usb_files/` directly. **Do not** run `uv run python scripts/generate_assets.py` once custom media is in place because it overwrites all assets. `assets/usb_files/qr_spectrogram.png` and `assets/usb_files/qr_filter.png` regenerate automatically on every server startup from `QR_BASE_URL` (`assets/static_frame.png` stays constant).
 * **Keep docs aligned:** Whenever changing commands, stages, or controls, update `PLAN.md`, `PUZZLE_FLOW.md`, and `README.md` together.
 
 ## Validation Steps
@@ -52,8 +52,8 @@ Build, maintain, and operate an offline-first 3-player forensic escape-room expe
    ```bash
    uv run pytest -v
    ```
-2. Verify dual-protocol server startup (`HTTP :8000` + `HTTPS :8443`) and `uvicorn src.main:app --host 0.0.0.0 --port 8000`.
-3. Check `git status` to ensure `.venv/`, `certs/`, `__pycache__/`, and `.pytest_cache/` remain ignored.
+2. Verify local server startup: `uv run uvicorn src.main:app --host 127.0.0.1 --port 8000`.
+3. Check `git status` to ensure `.venv/`, `__pycache__/`, and `.pytest_cache/` remain ignored.
 4. **Always sync to the Windows mount after every change:**
    ```bash
    ./scripts/sync_to_windows.sh

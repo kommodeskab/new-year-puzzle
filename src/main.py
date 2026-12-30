@@ -11,8 +11,7 @@ from fastapi.staticfiles import StaticFiles
 import psutil
 from pydantic import BaseModel
 
-from src.certs import (
-    ensure_self_signed_cert,
+from src.qr import (
     generate_qr_filter,
     generate_qr_spectrogram,
     get_filter_qr_url,
@@ -27,7 +26,6 @@ from src.config import (
     GAME_DURATION_SECONDS,
     HOST_ADD_TIME_SECONDS,
     HTTP_PORT,
-    HTTPS_PORT,
     MAIL_CODE,
     MORSE_SEQUENCE,
     OVERRIDE_CODE,
@@ -35,7 +33,6 @@ from src.config import (
     TIME_SOLUTION,
     USB_FILE_MANIFEST,
     USB_POLL_INTERVAL_MS,
-    USE_HTTPS_FOR_QR,
     WEBCAM_POLL_INTERVAL_MS,
     WRONG_CODE_PENALTY_SECONDS,
 )
@@ -222,7 +219,6 @@ book_verifier = BookVerifier()
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    ensure_self_signed_cert()
     generate_qr_spectrogram()
     generate_qr_filter()
     spectrogram_url = get_spectrogram_qr_url()
@@ -249,7 +245,7 @@ async def disable_ui_cache(
 ) -> Response:
     response = await call_next(request)
     path = request.url.path
-    if path in {"/", "/spectrogram", "/filter"} or path.startswith("/static/"):
+    if path == "/" or path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
 
@@ -261,16 +257,6 @@ app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 @app.get("/")
 async def serve_index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
-
-
-@app.get("/spectrogram")
-async def serve_spectrogram() -> FileResponse:
-    return FileResponse(STATIC_DIR / "spectrogram.html")
-
-
-@app.get("/filter")
-async def serve_filter() -> FileResponse:
-    return FileResponse(STATIC_DIR / "filter.html")
 
 
 @app.get("/api/state")

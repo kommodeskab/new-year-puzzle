@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo Starting Forensic Escape-Room Server...
-start "ForensicServer" /min cmd /c "uv run python -m src.server"
+start "ForensicServer" /min cmd /c "uv run uvicorn src.main:app --host 127.0.0.1 --port 8000"
 
 timeout /t 3 /nobreak >nul
 

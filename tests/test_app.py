@@ -25,7 +25,7 @@ from src.config import (
 from src.main import app, game_state
 from src.vision import BookVerifier
 from PIL import Image, ImageDraw
-from src.certs import get_filter_qr_url, get_spectrogram_qr_url, load_monospace_font
+from src.qr import get_filter_qr_url, get_spectrogram_qr_url, load_monospace_font
 
 
 @pytest.fixture(autouse=True)
@@ -344,7 +344,7 @@ def test_host_reset_and_spectrogram_band_energy() -> None:
 
 
 def test_filter_route_and_hidden_image_decoding() -> None:
-    assert client.get("/filter").status_code == 200
+    assert (Path(__file__).resolve().parent.parent / "docs" / "filter.html").exists()
     assert FILTER_QR_PATH.exists()
     assert HIDDEN_IMAGE_PATH.exists()
 
@@ -433,8 +433,10 @@ def test_github_pages_docs_and_qr_urls() -> None:
     docs_dir = repo_root / "docs"
     static_dir = repo_root / "src" / "static"
     assert (docs_dir / ".nojekyll").exists()
-    assert (docs_dir / "spectrogram.html").read_bytes() == (static_dir / "spectrogram.html").read_bytes()
-    assert (docs_dir / "filter.html").read_bytes() == (static_dir / "filter.html").read_bytes()
+    assert "<title>SPEKTROGRAM</title>" in (docs_dir / "spectrogram.html").read_text(encoding="utf-8")
+    assert "<title>FILTER</title>" in (docs_dir / "filter.html").read_text(encoding="utf-8")
+    assert not (static_dir / "spectrogram.html").exists()
+    assert not (static_dir / "filter.html").exists()
 
     detector = cv2.QRCodeDetector()
     for qr_path, expected_url in (

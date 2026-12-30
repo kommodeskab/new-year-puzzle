@@ -1,11 +1,10 @@
 [project]
 name = "forensic-escape-room"
 version = "0.1.0"
-description = "Local offline-first forensic escape-room desktop web application"
+description = "Forensic escape-room desktop web application"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "cryptography>=51.0.1",
     "fastapi>=0.168.1",
     "numpy>=2.4.6",
     "opencv-python-headless>=5.1.0.95",

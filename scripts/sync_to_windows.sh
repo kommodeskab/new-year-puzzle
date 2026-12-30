@@ -84,7 +84,6 @@ RSYNC_ARGS=(
   --delete
   --exclude=.git/
   --exclude=.venv/
-  --exclude=certs/
   --exclude=__pycache__/
   --exclude=*.pyc
   --exclude=.pytest_cache/
@@ -129,4 +128,4 @@ echo "Windows path: $WIN_PATH"
 echo "Next on Windows PowerShell:"
 echo "  cd \"$WIN_PATH\""
 echo "  uv sync          # first time only"
-echo "  .\\run_game.bat   # or: uv run python -m src.server"
+echo "  .\\run_game.bat   # or: uv run uvicorn src.main:app --host 127.0.0.1 --port 8000"

@@ -12,7 +12,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.certs import ensure_self_signed_cert, generate_qr_filter, generate_qr_spectrogram, load_monospace_font
+from src.qr import generate_qr_filter, generate_qr_spectrogram, load_monospace_font
 from src.config import (
     ASSETS_DIR,
     DINING_TABLE_01_PATH,
@@ -484,7 +484,6 @@ def generate_hidden_filter_image() -> None:
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     USB_FILES_DIR.mkdir(parents=True, exist_ok=True)
-    ensure_self_signed_cert()
 
     generate_dining_table_images()
     generate_murder_weapon_image()

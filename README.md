@@ -8,7 +8,7 @@ Local, offline-first forensic terminal escape-room web app for 3 players, pairin
    ```bash
    uv sync
    ```
-2. **Generate initial assets, spectrogram audio, QR code, and self-signed LAN TLS certs:**
+2. **Generate initial assets, spectrogram audio, and QR codes:**
    ```bash
    uv run python scripts/generate_assets.py
    ```
@@ -16,15 +16,11 @@ Local, offline-first forensic terminal escape-room web app for 3 players, pairin
    * **Windows:** double-click or run `run_game.bat`
    * **Linux:** run `./run_game.sh`
 
-   Both scripts start the dual HTTP/HTTPS server (`http://localhost:8000` for the laptop kiosk + `https://<LAN_IP>:8443` for mobile `/spectrogram`) and open Chrome/Chromium/Edge in `--kiosk --app=http://localhost:8000`.
+   Both scripts start the local HTTP server (`http://127.0.0.1:8000`) and open Chrome/Chromium/Edge in `--kiosk --app=http://localhost:8000`. The mobile companion pages (`/spectrogram.html` and `/filter.html`) are hosted on GitHub Pages (`docs/`).
 
 4. **Manual server start (without auto-kiosk):**
    ```bash
-   # Dual HTTP (:8000) + HTTPS (:8443) for laptop + phone mic
-   uv run python -m src.server
-
-   # HTTP-only (:8000) — laptop kiosk only (mobile mic/camera require HTTPS :8443)
-   uv run uvicorn src.main:app --host 0.0.0.0 --port 8000
+   uv run uvicorn src.main:app --host 127.0.0.1 --port 8000
    ```
 5. **Developing in WSL and copying to Windows:**
    ```bash
@@ -37,7 +33,7 @@ Local, offline-first forensic terminal escape-room web app for 3 players, pairin
 
 * Disable OS USB AutoPlay so plugging in the USB stick does not open a desktop file explorer over the kiosk.
 * Set laptop volume to ~80% so `voice_memo.wav` and `signal_noise.wav` are clearly audible.
-* Connect the laptop and players' phone to the same Wi-Fi/hotspot (or allow mobile data when using GitHub Pages). By default, `QR_BASE_URL` in [src/config.py](src/config.py) points both QR codes to GitHub Pages (`https://kommodeskab.github.io/new-year-puzzle`) for trusted HTTPS with no browser warning; set `QR_BASE_URL = ""` to fall back to offline LAN HTTPS (`https://<LAN_IP>:8443`). `certs/`, `assets/usb_files/qr_spectrogram.png`, and `assets/usb_files/qr_filter.png` update automatically on every server start.
+* Phones need internet access (Wi-Fi or mobile data) to open the GitHub Pages companion apps; `QR_BASE_URL` in [src/config.py](src/config.py) points both QR codes to `https://kommodeskab.github.io/new-year-puzzle`, and `assets/usb_files/qr_spectrogram.png` / `assets/usb_files/qr_filter.png` regenerate automatically on every server start.
 * Print `assets/static_frame.png` in color and place it at the computer (`static_frame.png` is static and never changes).
 * Leave the terminal idle at `40:00`—the countdown starts automatically on the players' first keypress.
 
@@ -55,7 +51,7 @@ Local, offline-first forensic terminal escape-room web app for 3 players, pairin
 | `AFBRYD` | All / Stage 3 | Enter 4-digit code (`6824`); wrong guesses deduct 120s. Triggers SIFT webcam check (fallback `Ctrl+Shift+O`). |
 
 * **Overlay Keys:** `Up`/`Down` navigate `READ_USB`, `Enter` opens selected file, `Q` or `Esc` closes the open file or active modal.
-* **Mobile Companions:** `https://kommodeskab.github.io/new-year-puzzle/spectrogram.html` (`qr_spectrogram.png`) and `https://kommodeskab.github.io/new-year-puzzle/filter.html` (`qr_filter.png`) via GitHub Pages (`docs/`). Set `QR_BASE_URL = ""` in `src/config.py` for offline LAN HTTPS (`https://<LAN_IP>:8443`).
+* **Mobile Companions (GitHub Pages):** `https://kommodeskab.github.io/new-year-puzzle/spectrogram.html` (`qr_spectrogram.png`) and `https://kommodeskab.github.io/new-year-puzzle/filter.html` (`qr_filter.png`), served from `docs/`.
 
 ## Discreet Host Hotkeys
 
@@ -70,7 +66,7 @@ Local, offline-first forensic terminal escape-room web app for 3 players, pairin
 
 * **Tune timers, passcodes, and DSP/CV thresholds:** edit [src/config.py](src/config.py).
 * **Swap real media:** replace placeholders in `assets/` (`voice_memo.wav` as a **clean** recording, `dining_table_01.jpg`) and `assets/usb_files/` (`dining_table_02.jpg`, `murder_weapon.jpg`, `favorite_book.jpg`, `EVIDENCE_01_VICTIM.jpg`, optional `cipher_alphabet.png`).
-  * *Note:* `scripts/generate_assets.py` overwrites all asset files—back up custom photos before re-running it. You do **not** need to re-run it when switching Wi-Fi networks, because `certs/` and `qr_spectrogram.png` regenerate automatically on server startup.
+  * *Note:* `scripts/generate_assets.py` overwrites all asset files—back up custom photos before re-running it. QR codes regenerate automatically on server startup.
 * **Run tests:**
   ```bash
   uv run pytest -v

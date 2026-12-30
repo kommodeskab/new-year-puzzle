@@ -23,12 +23,9 @@ BASE_DIR: Path = Path(__file__).resolve().parent.parent
 ASSETS_DIR: Path = BASE_DIR / "assets"
 USB_FILES_DIR: Path = ASSETS_DIR / "usb_files"
 STATIC_DIR: Path = Path(__file__).resolve().parent / "static"
-CERTS_DIR: Path = BASE_DIR / "certs"
 
-HTTP_HOST: str = "0.0.0.0"
+HTTP_HOST: str = "127.0.0.1"
 HTTP_PORT: int = 8000
-HTTPS_PORT: int = 8443
-USE_HTTPS_FOR_QR: bool = True
 QR_BASE_URL: str = "https://kommodeskab.github.io/new-year-puzzle"
 
 GAME_DURATION_SECONDS: int = 40 * 60

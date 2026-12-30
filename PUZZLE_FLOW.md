@@ -56,10 +56,10 @@ flowchart TD
     USB_KNIFE["USB File: murder_weapon.jpg (Handle Tag + First Open Jump Scare)"]:::usb
     USB_CIPHER["USB File: cipher_alphabet.png (Morse Reference Chart)"]:::usb
     USB_NOISE["USB File: signal_noise.wav (1000-3500 Hz Audio)"]:::usb
-    USB_QR["USB File: qr_spectrogram.png (LAN URL QR Code)"]:::usb
+    USB_QR["USB File: qr_spectrogram.png (GitHub Pages QR Code)"]:::usb
     USB_BOOK["USB File: favorite_book.jpg (Target Cover Photo)"]:::usb
     USB_VICTIM["USB File: EVIDENCE_01_VICTIM.jpg (First Open Jump Scare)"]:::usb
-    USB_FILTER_QR["USB File: qr_filter.png (LAN /filter QR Code)"]:::usb
+    USB_FILTER_QR["USB File: qr_filter.png (GitHub Pages filter.html QR Code)"]:::usb
 
     CMD_USB --> USB_TABLE2
     CMD_USB --> USB_KNIFE
@@ -81,7 +81,7 @@ flowchart TD
     PROP_KNIFE["Physical Prop: Kitchen Knife Handle Tag (Reveals MORSE)"]:::prop
     CMD_MORSE["Hidden Command: MORSE (White Screen Flashes + Beeps)"]:::cmd
     PROP_COMPUTER["Physical Prop: Printed static_frame.png at Computer"]:::prop
-    PHONE_FILTER["Mobile Web App: /filter (Camera Optical Filter)"]:::mobile
+    PHONE_FILTER["Mobile Web App: filter.html on GitHub Pages (Camera Optical Filter)"]:::mobile
     DIGIT_3(["Digit #3 = 2"]):::digit
 
     USB_KNIFE -->|"Prompts Inspection"| PROP_KNIFE
@@ -90,11 +90,11 @@ flowchart TD
     CMD_MORSE -->|"Decode Using Chart -> COMPUTER"| PROP_COMPUTER
     USB_CIPHER -->|"Decodes to COMPUTER"| PROP_COMPUTER
     USB_FILTER_QR -->|"Phone Scans QR"| PHONE_FILTER
-    PROP_COMPUTER -->|"Photographed Through /filter"| PHONE_FILTER
+    PROP_COMPUTER -->|"Photographed Through filter.html"| PHONE_FILTER
     PHONE_FILTER -->|"Reveals 'The third number in the code is 2.'"| DIGIT_3
 
     %% Digit #4: Mobile Spectrogram
-    PHONE_SPEC["Mobile Web App: /spectrogram (Live Microphone)"]:::mobile
+    PHONE_SPEC["Mobile Web App: spectrogram.html on GitHub Pages (Live Microphone)"]:::mobile
     DIGIT_4(["Digit #4 = 4"]):::digit
 
     USB_QR -->|"Phone Scans QR"| PHONE_SPEC
@@ -124,5 +124,5 @@ flowchart TD
 | Amber | Physical Apartment Props | Stopped Clock (`02:14`), Mailbox (`319` + USB), Kitchen Mug (`8`), Knife Tag (`MORSE`), Computer (printed `static_frame.png`), Physical Book |
 | Green | Laptop Terminal & Audio DSP | `HELP`, `TIME`, `AUDIO`, `MAIL`, `READ_USB`, `MORSE`, `OVERRIDE`, Webcam Check |
 | Blue | USB Archive Files (`assets/usb_files/`) | `dining_table_02.jpg`, `murder_weapon.jpg`, `cipher_alphabet.png`, `signal_noise.wav`, `qr_spectrogram.png`, `favorite_book.jpg`, `EVIDENCE_01_VICTIM.jpg`, `qr_filter.png` |
-| Purple | Mobile Companions | `/spectrogram` (Audio Waterfall) and `/filter` (Optical Camera Filter) |
+| Purple | Mobile Companions (GitHub Pages) | `spectrogram.html` (Audio Waterfall) and `filter.html` (Optical Camera Filter) |
 | Gold | Final Override Digits | `6` -> `8` -> `2` -> `4` (`6824`) |
